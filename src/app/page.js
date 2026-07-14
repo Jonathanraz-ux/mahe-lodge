@@ -248,6 +248,7 @@ export default function Home() {
             <div className="hero-cta reveal">
               <a href="#contact" className="btn btn-primary">Réserver</a>
               <a href="#lodges" className="btn btn-outline">Découvrir</a>
+              <a href="/demo" target="_blank" className="btn btn-outline">Voir la démo</a>
             </div>
           </div>
           <div className="hero-scroll" aria-hidden="true"><span></span></div>

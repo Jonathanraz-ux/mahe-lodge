@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Spinner from '@/components/ui/Spinner'
+import { useDemoMode } from '@/contexts/DemoContext'
 
 interface StatCard {
   label: string
@@ -14,10 +15,69 @@ interface StatCard {
 }
 
 export default function DashboardPage() {
+  const { isDemoMode, demoRooms, demoBungalows, demoMenuItems, demoGalleryPhotos } = useDemoMode()
   const [stats, setStats] = useState<StatCard[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
+    if (isDemoMode) {
+      const availableRooms = demoRooms.filter((r) => r.is_available).length
+      const availableBungalows = demoBungalows.filter((b) => b.is_available).length
+      const availableMenu = demoMenuItems.filter((m) => m.is_available).length
+      setStats([
+        {
+          label: 'Chambres',
+          value: demoRooms.length,
+          sublabel: `${availableRooms} disponible${availableRooms > 1 ? 's' : ''}`,
+          icon: (
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          ),
+          color: 'text-blue-600',
+          bgColor: 'bg-blue-50',
+        },
+        {
+          label: 'Bungalows',
+          value: demoBungalows.length,
+          sublabel: `${availableBungalows} disponible${availableBungalows > 1 ? 's' : ''}`,
+          icon: (
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h4a1 1 0 001-1V10" />
+            </svg>
+          ),
+          color: 'text-emerald-600',
+          bgColor: 'bg-emerald-50',
+        },
+        {
+          label: 'Menu Restaurant',
+          value: demoMenuItems.length,
+          sublabel: `${availableMenu} plat${availableMenu > 1 ? 's' : ''} disponible${availableMenu > 1 ? 's' : ''}`,
+          icon: (
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+          ),
+          color: 'text-orange-600',
+          bgColor: 'bg-orange-50',
+        },
+        {
+          label: 'Photos Galerie',
+          value: demoGalleryPhotos.length,
+          sublabel: 'photos publiées',
+          icon: (
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          ),
+          color: 'text-purple-600',
+          bgColor: 'bg-purple-50',
+        },
+      ])
+      setIsLoading(false)
+      return
+    }
+
     async function loadStats() {
       const supabase = createClient()
 
@@ -95,7 +155,7 @@ export default function DashboardPage() {
       }
     }
     loadStats()
-  }, [])
+  }, [isDemoMode, demoRooms, demoBungalows, demoMenuItems, demoGalleryPhotos])
 
   if (isLoading) return <Spinner text="Chargement du tableau de bord..." />
 

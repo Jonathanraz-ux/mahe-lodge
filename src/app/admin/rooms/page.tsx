@@ -7,8 +7,10 @@ import Spinner from '@/components/ui/Spinner'
 import PageHeader from '@/components/ui/PageHeader'
 import EmptyState from '@/components/ui/EmptyState'
 import ImageUpload from '@/components/ui/ImageUpload'
+import { useDemoMode } from '@/contexts/DemoContext'
 
 export default function RoomsPage() {
+  const { isDemoMode, demoRooms, showDemoToast } = useDemoMode()
   const supabase = createClient()
   const [rooms, setRooms] = useState<Room[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -24,8 +26,13 @@ export default function RoomsPage() {
   const [imageUrl, setImageUrl] = useState('')
 
   useEffect(() => {
+    if (isDemoMode) {
+      setRooms(demoRooms)
+      setIsLoading(false)
+      return
+    }
     loadRooms()
-  }, [])
+  }, [isDemoMode, demoRooms])
 
   async function loadRooms() {
     const { data } = await supabase
@@ -62,6 +69,11 @@ export default function RoomsPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (isDemoMode) {
+      showDemoToast()
+      resetForm()
+      return
+    }
     const payload = {
       name,
       description,
@@ -97,11 +109,19 @@ export default function RoomsPage() {
 
   async function handleDelete(id: string) {
     if (!confirm('Supprimer cette chambre ?')) return
+    if (isDemoMode) {
+      showDemoToast()
+      return
+    }
     await supabase.from('rooms').delete().eq('id', id)
     setRooms((prev) => prev.filter((r) => r.id !== id))
   }
 
   async function toggleAvailability(id: string) {
+    if (isDemoMode) {
+      showDemoToast()
+      return
+    }
     const room = rooms.find((r) => r.id === id)
     if (!room) return
     const { data } = await supabase

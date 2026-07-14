@@ -15,7 +15,10 @@ export default function NewsSection() {
           .from('site_content')
           .select('*')
           .order('created_at', { ascending: false })
-        if (error) throw error
+        if (error) {
+          console.error('Supabase error:', JSON.stringify(error))
+          throw error
+        }
         setContents(data || [])
       } catch (err) {
         console.error('Erreur Supabase site_content:', err)

@@ -4,14 +4,26 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import Spinner from '@/components/ui/Spinner'
 import ImageUpload from '@/components/ui/ImageUpload'
+import { useDemoMode } from '@/contexts/DemoContext'
 
 export default function SiteContentPage() {
+  const { isDemoMode, demoSiteMedia, showDemoToast } = useDemoMode()
   const supabase = createClient()
   const [isLoading, setIsLoading] = useState(true)
   const [restaurantImage, setRestaurantImage] = useState('')
   const [wellnessImage, setWellnessImage] = useState('')
 
-  useEffect(() => { loadMedia() }, [])
+  useEffect(() => {
+    if (isDemoMode) {
+      const restaurant = demoSiteMedia.find((m) => m.section === 'Restaurant')
+      const wellness = demoSiteMedia.find((m) => m.section === 'Bien-être')
+      if (restaurant) setRestaurantImage(restaurant.image_url || '')
+      if (wellness) setWellnessImage(wellness.image_url || '')
+      setIsLoading(false)
+      return
+    }
+    loadMedia()
+  }, [isDemoMode, demoSiteMedia])
 
   async function loadMedia() {
     const { data } = await supabase
@@ -28,6 +40,10 @@ export default function SiteContentPage() {
   }
 
   async function handleAutoUpload(imageUrl: string, sectionName: string) {
+    if (isDemoMode) {
+      showDemoToast()
+      return
+    }
     const { error } = await supabase
       .from('site_media')
       .upsert({ section: sectionName, image_url: imageUrl }, { onConflict: 'section' })

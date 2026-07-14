@@ -5,8 +5,10 @@ import { createClient } from '@/lib/supabase/client'
 import type { ContactInfo } from '@/lib/types'
 import Spinner from '@/components/ui/Spinner'
 import Toast from '@/components/ui/Toast'
+import { useDemoMode } from '@/contexts/DemoContext'
 
 export default function ContactPage() {
+  const { isDemoMode, demoContactInfo, showDemoToast } = useDemoMode()
   const supabase = createClient()
   const [contact, setContact] = useState<ContactInfo | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -22,7 +24,22 @@ export default function ContactPage() {
   const [openingHours, setOpeningHours] = useState('')
   const [mapUrl, setMapUrl] = useState('')
 
-  useEffect(() => { loadContact() }, [])
+  useEffect(() => {
+    if (isDemoMode) {
+      setContact(demoContactInfo)
+      setPhone(demoContactInfo.phone)
+      setEmail(demoContactInfo.email)
+      setAddress(demoContactInfo.address)
+      setFacebook(demoContactInfo.facebook_url || '')
+      setInstagram(demoContactInfo.instagram_url || '')
+      setWhatsapp(demoContactInfo.whatsapp || '')
+      setOpeningHours(demoContactInfo.opening_hours)
+      setMapUrl(demoContactInfo.map_embed_url || '')
+      setIsLoading(false)
+      return
+    }
+    loadContact()
+  }, [isDemoMode, demoContactInfo])
 
   async function loadContact() {
     const { data } = await supabase.from('contact_info').select('*').limit(1).single()
@@ -38,6 +55,10 @@ export default function ContactPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (isDemoMode) {
+      showDemoToast()
+      return
+    }
     if (!contact) return
     setIsSaving(true)
 

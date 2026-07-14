@@ -7,6 +7,7 @@ import Spinner from '@/components/ui/Spinner'
 import PageHeader from '@/components/ui/PageHeader'
 import EmptyState from '@/components/ui/EmptyState'
 import ImageUpload from '@/components/ui/ImageUpload'
+import { useDemoMode } from '@/contexts/DemoContext'
 
 const categoryLabels: Record<GalleryPhoto['category'], string> = {
   hotel: '🏨 Hôtel',
@@ -25,6 +26,7 @@ const categoryColors: Record<GalleryPhoto['category'], string> = {
 }
 
 export default function GalleryPage() {
+  const { isDemoMode, demoGalleryPhotos, showDemoToast } = useDemoMode()
   const supabase = createClient()
   const [photos, setPhotos] = useState<GalleryPhoto[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -36,7 +38,14 @@ export default function GalleryPage() {
   const [category, setCategory] = useState<GalleryPhoto['category']>('hotel')
   const [imageUrl, setImageUrl] = useState('')
 
-  useEffect(() => { loadPhotos() }, [])
+  useEffect(() => {
+    if (isDemoMode) {
+      setPhotos(demoGalleryPhotos)
+      setIsLoading(false)
+      return
+    }
+    loadPhotos()
+  }, [isDemoMode, demoGalleryPhotos])
 
   async function loadPhotos() {
     const { data } = await supabase
@@ -53,6 +62,11 @@ export default function GalleryPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (isDemoMode) {
+      showDemoToast()
+      resetForm()
+      return
+    }
     if (!imageUrl) return
 
     const { data } = await supabase
@@ -69,6 +83,10 @@ export default function GalleryPage() {
 
   async function handleDelete(id: string) {
     if (!confirm('Supprimer cette photo ?')) return
+    if (isDemoMode) {
+      showDemoToast()
+      return
+    }
 
     const photo = photos.find((p) => p.id === id)
     if (photo?.image_url) {

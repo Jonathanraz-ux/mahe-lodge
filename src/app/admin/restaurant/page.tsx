@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import type { MenuItem } from '@/lib/types'
 import Spinner from '@/components/ui/Spinner'
 import PageHeader from '@/components/ui/PageHeader'
+import { useDemoMode } from '@/contexts/DemoContext'
 
 const categoryLabels: Record<MenuItem['category'], string> = {
   entree: '🥗 Entrée',
@@ -23,6 +24,7 @@ const categoryColors: Record<MenuItem['category'], string> = {
 }
 
 export default function RestaurantPage() {
+  const { isDemoMode, demoMenuItems, showDemoToast } = useDemoMode()
   const supabase = createClient()
   const [items, setItems] = useState<MenuItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -36,7 +38,14 @@ export default function RestaurantPage() {
   const [category, setCategory] = useState<MenuItem['category']>('plat')
   const [isAvailable, setIsAvailable] = useState(true)
 
-  useEffect(() => { loadItems() }, [])
+  useEffect(() => {
+    if (isDemoMode) {
+      setItems(demoMenuItems)
+      setIsLoading(false)
+      return
+    }
+    loadItems()
+  }, [isDemoMode, demoMenuItems])
 
   async function loadItems() {
     const { data } = await supabase
@@ -62,6 +71,11 @@ export default function RestaurantPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (isDemoMode) {
+      showDemoToast()
+      resetForm()
+      return
+    }
     const payload = { name, description, price: Number(price), category, is_available: isAvailable, image_url: '' }
 
     if (editingItem) {
@@ -76,11 +90,19 @@ export default function RestaurantPage() {
 
   async function handleDelete(id: string) {
     if (!confirm('Supprimer cet élément du menu ?')) return
+    if (isDemoMode) {
+      showDemoToast()
+      return
+    }
     await supabase.from('menu_items').delete().eq('id', id)
     setItems((prev) => prev.filter((i) => i.id !== id))
   }
 
   async function toggleAvailability(id: string) {
+    if (isDemoMode) {
+      showDemoToast()
+      return
+    }
     const item = items.find((i) => i.id === id)
     if (!item) return
     const { data } = await supabase.from('menu_items').update({ is_available: !item.is_available }).eq('id', id).select().single()

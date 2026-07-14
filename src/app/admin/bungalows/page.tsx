@@ -7,8 +7,10 @@ import Spinner from '@/components/ui/Spinner'
 import PageHeader from '@/components/ui/PageHeader'
 import EmptyState from '@/components/ui/EmptyState'
 import ImageUpload from '@/components/ui/ImageUpload'
+import { useDemoMode } from '@/contexts/DemoContext'
 
 export default function BungalowsPage() {
+  const { isDemoMode, demoBungalows, showDemoToast } = useDemoMode()
   const supabase = createClient()
   const [bungalows, setBungalows] = useState<Bungalow[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -24,8 +26,13 @@ export default function BungalowsPage() {
   const [imageUrl, setImageUrl] = useState('')
 
   useEffect(() => {
+    if (isDemoMode) {
+      setBungalows(demoBungalows)
+      setIsLoading(false)
+      return
+    }
     loadBungalows()
-  }, [])
+  }, [isDemoMode, demoBungalows])
 
   async function loadBungalows() {
     const { data } = await supabase
@@ -62,6 +69,11 @@ export default function BungalowsPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (isDemoMode) {
+      showDemoToast()
+      resetForm()
+      return
+    }
     const payload = {
       name,
       description,
@@ -97,11 +109,19 @@ export default function BungalowsPage() {
 
   async function handleDelete(id: string) {
     if (!confirm('Supprimer ce bungalow ?')) return
+    if (isDemoMode) {
+      showDemoToast()
+      return
+    }
     await supabase.from('bungalows').delete().eq('id', id)
     setBungalows((prev) => prev.filter((b) => b.id !== id))
   }
 
   async function toggleAvailability(id: string) {
+    if (isDemoMode) {
+      showDemoToast()
+      return
+    }
     const bungalow = bungalows.find((b) => b.id === id)
     if (!bungalow) return
     const { data } = await supabase

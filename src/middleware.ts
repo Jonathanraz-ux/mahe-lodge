@@ -27,6 +27,11 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   const { pathname } = request.nextUrl
+
+  if (pathname.startsWith('/demo')) {
+    return response
+  }
+
   const isAdminRoute = pathname.startsWith('/admin') && pathname !== '/admin/login'
   const isLoginRoute = pathname === '/admin/login'
 

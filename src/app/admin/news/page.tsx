@@ -6,8 +6,10 @@ import type { NewsItem } from '@/lib/types'
 import Spinner from '@/components/ui/Spinner'
 import PageHeader from '@/components/ui/PageHeader'
 import EmptyState from '@/components/ui/EmptyState'
+import { useDemoMode } from '@/contexts/DemoContext'
 
 export default function NewsPage() {
+  const { isDemoMode, demoNews, showDemoToast } = useDemoMode()
   const supabase = createClient()
   const [news, setNews] = useState<NewsItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -18,7 +20,14 @@ export default function NewsPage() {
   const [description, setDescription] = useState('')
   const [imageUrl, setImageUrl] = useState('')
 
-  useEffect(() => { loadNews() }, [])
+  useEffect(() => {
+    if (isDemoMode) {
+      setNews(demoNews)
+      setIsLoading(false)
+      return
+    }
+    loadNews()
+  }, [isDemoMode, demoNews])
 
   async function loadNews() {
     const { data } = await supabase
@@ -39,6 +48,11 @@ export default function NewsPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (isDemoMode) {
+      showDemoToast()
+      resetForm()
+      return
+    }
     const payload = { title, description, image_url: imageUrl || 'https://images.unsplash.com/photo-1540553016722-983e48a2cd10?w=800&auto=format&fit=crop&q=60' }
 
     if (editingItem) {
@@ -57,6 +71,10 @@ export default function NewsPage() {
 
   async function handleDelete(id: string) {
     if (!confirm('Supprimer cette actualité ?')) return
+    if (isDemoMode) {
+      showDemoToast()
+      return
+    }
     await supabase.from('site_content').delete().eq('id', id)
     setNews((prev) => prev.filter((n) => n.id !== id))
   }
