@@ -135,7 +135,7 @@ export default function ContactPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
               <div>
                 <label htmlFor="contact-whatsapp" className="admin-label">WhatsApp</label>
-                <input id="contact-whatsapp" type="text" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="261329581891" className="admin-input" />
+                <input id="contact-whatsapp" type="text" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="261349320184" className="admin-input" />
               </div>
               <div>
                 <label htmlFor="contact-facebook" className="admin-label">Lien Facebook</label>

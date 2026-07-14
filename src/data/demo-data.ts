@@ -1,6 +1,6 @@
 import type { Room, Bungalow, MenuItem, GalleryPhoto, NewsItem, ContactInfo } from '@/lib/types'
 
-export const DEMO_WHATSAPP_NUMBER = '261329581891'
+export const DEMO_WHATSAPP_NUMBER = '261349320184'
 export const DEMO_WHATSAPP_MESSAGE =
   'Bonjour, je viens de tester votre dashboard de démonstration et je souhaite en savoir plus pour mon entreprise.'
 
@@ -359,7 +359,7 @@ export const demoContactInfo: ContactInfo = {
   address: 'Anosy Be, route de la cascade, Madagascar',
   facebook_url: 'https://facebook.com/mahelodge',
   instagram_url: 'https://instagram.com/mahelodge',
-  whatsapp: '261329581891',
+  whatsapp: '261349320184',
   opening_hours: 'Lundi - Dimanche : 7h00 - 23h00',
   map_embed_url: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3000!2d47.5!3d-18.9!',
   updated_at: '2026-07-01T08:00:00Z',
